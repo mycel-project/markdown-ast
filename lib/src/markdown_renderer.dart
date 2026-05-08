@@ -75,12 +75,14 @@ class MarkdownRenderer implements NodeVisitor {
       spans.add(const flutter.TextSpan(text: '\n'));
       // Replace the last space before \n with a non-breaking space to avoid
       // cursor inconsistencies with certain styles (bold, italic, fontSize, ...)
-      final last = spans[spans.length - 2];
-      if (last is flutter.TextSpan && last.text != null && last.text!.endsWith(' ')) {
-        spans[spans.length - 2] = flutter.TextSpan(
-          text: '${last.text!.substring(0, last.text!.length - 1)}\u00A0',
-          style: last.style,
-        );
+      if (spans.length >= 2) {
+        final last = spans[spans.length - 2];
+        if (last is flutter.TextSpan && last.text != null && last.text!.endsWith(' ')) {
+          spans[spans.length - 2] = flutter.TextSpan(
+            text: '${last.text!.substring(0, last.text!.length - 1)}\u00A0',
+            style: last.style,
+          );
+        }
       }
     }
   }

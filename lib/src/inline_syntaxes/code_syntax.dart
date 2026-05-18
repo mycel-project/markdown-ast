@@ -53,10 +53,6 @@ class CodeSyntax extends InlineSyntax {
     final contentEnd = contentStart + contentLength;
 
     var code = parser.source.substring(contentStart, contentEnd);
-    if (_shouldStrip(code)) {
-      code = code.substring(1, code.length - 1);
-    }
-    code = code.replaceAll('\n', ' '); // RET not allowed, is this a good idea for Mycel ?
 
     if (parser.encodeHtml) {
       code = escapeHtml(code, escapeApos: false);

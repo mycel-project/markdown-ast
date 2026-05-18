@@ -30,7 +30,6 @@ import '../markdown.dart';
   );
 
   final nodes = document.parse(markdown);
-
   return (renderToFormattedMarkdown(nodes), nodes);
 }
 
@@ -69,7 +68,9 @@ class MarkdownRenderer implements NodeVisitor {
 
   @override
   void visitElementAfter(Element element) {
-    _styleStack.removeLast();
+    if (_styleStack.isNotEmpty) {
+      _styleStack.removeLast();
+    }
     if (element.tag == 'p' || element.tag.startsWith('h')) {
       // No need to add \n for blockquote since it is already composed of tags it applies to
       spans.add(const flutter.TextSpan(text: '\n'));
@@ -77,7 +78,9 @@ class MarkdownRenderer implements NodeVisitor {
       // cursor inconsistencies with certain styles (bold, italic, fontSize, ...)
       if (spans.length >= 2) {
         final last = spans[spans.length - 2];
-        if (last is flutter.TextSpan && last.text != null && last.text!.endsWith(' ')) {
+        if (last is flutter.TextSpan &&
+          last.text != null &&
+          last.text!.endsWith(' ')) {
           spans[spans.length - 2] = flutter.TextSpan(
             text: '${last.text!.substring(0, last.text!.length - 1)}\u00A0',
             style: last.style,
@@ -122,7 +125,7 @@ class MarkdownRenderer implements NodeVisitor {
       case 'blockquote':
       return const flutter.TextStyle(
         color: flutter.Colors.grey,
-        fontStyle: flutter.FontStyle.italic
+        fontStyle: flutter.FontStyle.italic,
       );
       case 'a':
       return const flutter.TextStyle(color: flutter.Colors.orange);
@@ -133,7 +136,10 @@ class MarkdownRenderer implements NodeVisitor {
       case 'em':
       return const flutter.TextStyle(fontStyle: flutter.FontStyle.italic);
       case 'code':
-      return const flutter.TextStyle(fontStyle: flutter.FontStyle.italic, color: flutter.Colors.grey);
+      return const flutter.TextStyle(
+        fontStyle: flutter.FontStyle.italic,
+        color: flutter.Colors.grey,
+      );
       default:
       return const flutter.TextStyle();
     }
